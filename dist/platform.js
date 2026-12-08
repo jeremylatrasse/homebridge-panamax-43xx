@@ -88,6 +88,14 @@ class Panamax43xxPlatform {
         this.accessories.push(accessory);
     }
     discoverDevices() {
+        if (typeof this.api.isHapEnabled === 'function' && !this.api.isHapEnabled()) {
+            this.log.warn('HAP is disabled on this Homebridge bridge — Panamax43xx registers bridged HAP Outlet and Switch accessories and requires HAP to be enabled.');
+            return;
+        }
+        if (typeof this.api.isHapExternalsOnly === 'function' && this.api.isHapExternalsOnly()) {
+            this.log.warn('This Homebridge bridge is configured in HAP externalsOnly mode — bridged Panamax43xx Outlet and Switch accessories will not be published.');
+            return;
+        }
         const devices = this.normalizedConfig.devices;
         const activeUUIDs = new Set();
         if (devices.length === 0) {

@@ -201,7 +201,7 @@ class PanamaxDeviceAccessory {
                     const message = err instanceof Error ? err.message : String(err);
                     this.platform.log.error(`[${this.deviceConfig.name}] Failed to toggle All Outlets: ${message}`);
                 }
-                throw new this.platform.api.hap.HapStatusError(-70402 /* this.platform.api.hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE */);
+                throw new this.platform.api.hap.HapStatusError(this.platform.api.hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE);
             }
         })
             .onGet(() => this.isAnyOutletOn());
@@ -232,7 +232,7 @@ class PanamaxDeviceAccessory {
                             const message = err instanceof Error ? err.message : String(err);
                             this.platform.log.error(`[${this.deviceConfig.name}] Failed to trigger Reboot ${rebootId}: ${message}`);
                         }
-                        throw new this.platform.api.hap.HapStatusError(-70402 /* this.platform.api.hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE */);
+                        throw new this.platform.api.hap.HapStatusError(this.platform.api.hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE);
                     }
                     finally {
                         // Momentary reset back to OFF after 1 second
@@ -266,7 +266,7 @@ class PanamaxDeviceAccessory {
                 const message = err instanceof Error ? err.message : String(err);
                 this.platform.log.error(`[${this.deviceConfig.name}] Failed to switch outlet ${outletIndex}: ${message}`);
             }
-            throw new this.platform.api.hap.HapStatusError(-70402 /* this.platform.api.hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE */);
+            throw new this.platform.api.hap.HapStatusError(this.platform.api.hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE);
         }
     }
     removeServiceIfPresent(serviceType, subtype) {
@@ -348,7 +348,7 @@ class PanamaxIndividualOutletAccessory {
                 const message = err instanceof Error ? err.message : String(err);
                 this.platform.log.error(`[${this.deviceConfig.name}] Outlet ${this.outletIndex} error: ${message}`);
             }
-            throw new this.platform.api.hap.HapStatusError(-70402 /* this.platform.api.hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE */);
+            throw new this.platform.api.hap.HapStatusError(this.platform.api.hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE);
         }
     }
     async getOn() {
@@ -405,7 +405,7 @@ class PanamaxMasterSwitchAccessory {
                     const message = err instanceof Error ? err.message : String(err);
                     this.platform.log.error(`[${this.deviceConfig.name}] Failed to toggle All Outlets: ${message}`);
                 }
-                throw new this.platform.api.hap.HapStatusError(-70402 /* this.platform.api.hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE */);
+                throw new this.platform.api.hap.HapStatusError(this.platform.api.hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE);
             }
         })
             .onGet(() => this.isAnyOutletOn());

@@ -28,7 +28,7 @@ Homebridge users often install directly from GitHub (`npm install git+https://gi
 1. **Always commit updated `dist/` files** whenever `src/` changes. (`.gitignore` intentionally keeps `dist/` tracked.)
 2. **Keep `"dependencies": {}` empty** in `package.json`. Use Node.js built-ins (`node:net`, `node:events`, `node:fs`, `node:path`) and put `@types/node`, `homebridge`, and `typescript` in `devDependencies`.
 3. **Never add `"prepare"` or `"postinstall"` scripts** in `package.json`—they run during `npm install` on target Homebridge hosts and can fail in restricted environments. Use `"prepublishOnly": "npm run compile"` instead.
-4. **Keep CommonJS entry export** (`export = (api: API) => ...`) in `src/index.ts`, and resolve scoped platform names safely in `src/platform.ts`:
+4. **Keep CommonJS entry export** (`export = init`) in `src/index.ts`, use `import type` for all `'homebridge'` imports (so no runtime `require('homebridge')` is ever emitted against ESM-only Homebridge 2.x), and resolve scoped platform names safely in `src/platform.ts`:
    ```ts
    this.registeredPlatformName = this.config?.platform
      ? String(this.config.platform).split('.').pop() || PLATFORM_NAME
@@ -179,7 +179,7 @@ This repository uses local hooks (`pre-commit`, `post-commit`, `pre-push`, insta
   ```
 
 ### GitHub Actions & npm OIDC Trusted Publishing (`.github/workflows/bump-version.yml`)
-* On every push to `main` / `master` (except `chore(release):` or `[skip ci]` commits) or manual `workflow_dispatch`, CI runs on **Node 24** (`actions/checkout@v7` + `actions/setup-node@v7`, shipping with `npm >= 11.5.1`), executes `npm ci && npm test`, creates/updates the `vX.Y.Z` git tag matching `package.json`, and automatically publishes to npm via **GitHub OIDC Trusted Publishing** with **SLSA provenance attestation** (`https://slsa.dev/provenance/v1`).
+* On every push to `main` / `master` (except `chore(release):` or `[skip ci]` commits) or manual `workflow_dispatch`, CI runs on **Node 26** (`actions/checkout@v7` + `actions/setup-node@v7`, shipping with `npm >= 11.5.1`), executes `npm ci && npm test`, creates/updates the `vX.Y.Z` git tag matching `package.json`, and automatically publishes to npm via **GitHub OIDC Trusted Publishing** with **SLSA provenance attestation** (`https://slsa.dev/provenance/v1`).
 * **Trusted Publisher Settings on npmjs.com** (`https://www.npmjs.com/package/homebridge-panamax-43xx/access`):
   * A brand-new package must be published manually once (e.g., a bootstrap release or initial `npm publish --access public`) before npmjs.com exposes the Trusted Publisher settings.
   * Provider: **GitHub Actions**

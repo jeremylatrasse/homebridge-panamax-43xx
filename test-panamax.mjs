@@ -1,6 +1,6 @@
 import assert from 'node:assert';
 import { EventEmitter } from 'node:events';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import * as net from 'node:net';
 
 import {
@@ -471,6 +471,98 @@ async function runTests() {
   // Graceful shutdown stops all clients cleanly
   fakeApi.emit('shutdown');
   console.log('  ✓ Platform discovery, UUID stability & Child Bridge resilience');
+
+  // ---------------------------------------------------------------------------
+  // 7. Homebridge 2.5.1 & Node 26 compatibility checks
+  // ---------------------------------------------------------------------------
+  assert.deepStrictEqual(pkg.dependencies, {}, 'dependencies must remain empty for zero-compile/npm-12-safe installs');
+  assert.ok(pkg.keywords.includes('homebridge-plugin'), 'keywords must include homebridge-plugin');
+  assert.ok(pkg.keywords.includes('supports-hap'), 'keywords must include supports-hap for Homebridge v2');
+  assert.ok(pkg.engines.node.includes('^26.0.0'), 'engines.node must declare Node 26 support');
+  assert.ok(pkg.engines.homebridge.includes('^2.0.0'), 'engines.homebridge must declare Homebridge 2.x support');
+
+  // Verify compiled dist/*.js files contain zero runtime require/import of ESM-only homebridge
+  const distFiles = readdirSync(new URL('./dist/', import.meta.url)).filter((f) => f.endsWith('.js'));
+  assert.ok(distFiles.length > 0, 'dist/ must contain compiled JavaScript files');
+  for (const file of distFiles) {
+    const content = readFileSync(new URL(`./dist/${file}`, import.meta.url), 'utf8');
+    assert.strictEqual(
+      /require\(['"]homebridge['"]\)|from\s+['"]homebridge['"]/.test(content),
+      false,
+      `dist/${file} must not import or require homebridge at runtime`,
+    );
+  }
+
+  // Verify Homebridge 2.x ESM dynamic import() finds default initializer function
+  const entryMod = await import('./dist/index.js');
+  assert.strictEqual(typeof entryMod.default, 'function', 'dist/index.js default export must be initializer function');
+  const registeredPlatforms = [];
+  entryMod.default({
+    registerPlatform: (pluginId, platformName, ctor) => {
+      registeredPlatforms.push({ pluginId, platformName, ctor });
+    },
+  });
+  assert.ok(
+    registeredPlatforms.some(
+      (p) => p.pluginId === PLUGIN_NAME && p.platformName === PLATFORM_NAME && p.ctor === Panamax43xxPlatform,
+    ),
+    'Entry point must register primary Panamax43xx platform',
+  );
+
+  // Verify Homebridge 2.5+ isHapEnabled() === false and isHapExternalsOnly() === true skip registration cleanly
+  const hapDisabledWarnings = [];
+  const hapDisabledRegistered = [];
+  const hapDisabledApi = Object.assign(new EventEmitter(), {
+    hap: fakeApi.hap,
+    platformAccessory: FakePlatformAccessory,
+    isHapEnabled: () => false,
+    registerPlatformAccessories: (_plugin, _platform, accs) => hapDisabledRegistered.push(...accs),
+  });
+  const hapDisabledPlatform = new Panamax43xxPlatform(
+    {
+      ...silentLogger,
+      warn: (msg) => hapDisabledWarnings.push(msg),
+    },
+    {
+      platform: 'Panamax43xx',
+      devices: [{ name: 'AV Rack 4320', host: '192.168.1.50' }],
+    },
+    hapDisabledApi,
+  );
+  hapDisabledPlatform.discoverDevices();
+  assert.strictEqual(hapDisabledRegistered.length, 0, 'Must not register HAP accessories when isHapEnabled() is false');
+  assert.ok(
+    hapDisabledWarnings.some((w) => w.includes('HAP is disabled')),
+    'Must log a clear warning when HAP is disabled on the bridge',
+  );
+
+  const externalsOnlyWarnings = [];
+  const externalsOnlyRegistered = [];
+  const externalsOnlyApi = Object.assign(new EventEmitter(), {
+    hap: fakeApi.hap,
+    platformAccessory: FakePlatformAccessory,
+    isHapEnabled: () => true,
+    isHapExternalsOnly: () => true,
+    registerPlatformAccessories: (_plugin, _platform, accs) => externalsOnlyRegistered.push(...accs),
+  });
+  const externalsOnlyPlatform = new Panamax43xxPlatform(
+    {
+      ...silentLogger,
+      warn: (msg) => externalsOnlyWarnings.push(msg),
+    },
+    {
+      platform: 'Panamax43xx',
+      devices: [{ name: 'AV Rack 4320', host: '192.168.1.50' }],
+    },
+    externalsOnlyApi,
+  );
+  externalsOnlyPlatform.discoverDevices();
+  assert.strictEqual(externalsOnlyRegistered.length, 0, 'Must not register bridged accessories in HAP externalsOnly mode');
+  assert.ok(
+    externalsOnlyWarnings.some((w) => w.includes('externalsOnly')),
+    'Must log a clear warning when bridge is in HAP externalsOnly mode',
+  );
+  console.log('  ✓ Homebridge 2.5.1 & Node 26 compatibility checks');
 
   console.log('✅ All homebridge-panamax-43xx tests passed successfully!');
 }

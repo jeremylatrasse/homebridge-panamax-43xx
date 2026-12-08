@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events';
 import * as net from 'node:net';
-import { Logger } from 'homebridge';
+import type { Logger } from 'homebridge';
 import {
   PANAMAX_DEFAULT_DELAY,
   PANAMAX_DEFAULT_POLL_INTERVAL,

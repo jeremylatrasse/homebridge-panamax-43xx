@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events';
-import { Logger } from 'homebridge';
+import type { Logger } from 'homebridge';
 export interface PanamaxClientConfig {
     host: string;
     port: number;

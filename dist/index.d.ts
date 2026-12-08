@@ -1,6 +1,6 @@
-import { API } from 'homebridge';
+import type { API } from 'homebridge';
 /**
  * Entry point for Homebridge to load the plugin.
  */
-declare const _default: (api: API) => void;
-export = _default;
+declare const init: (api: API) => void;
+export = init;

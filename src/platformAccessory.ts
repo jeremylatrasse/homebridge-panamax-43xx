@@ -1,4 +1,4 @@
-import { Service, PlatformAccessory, CharacteristicValue, WithUUID } from 'homebridge';
+import type { CharacteristicValue, PlatformAccessory, Service, WithUUID } from 'homebridge';
 import { Panamax43xxPlatform } from './platform';
 import { PanamaxClient } from './panamaxClient';
 

@@ -1,4 +1,4 @@
-import { PlatformAccessory, CharacteristicValue } from 'homebridge';
+import type { CharacteristicValue, PlatformAccessory } from 'homebridge';
 import { Panamax43xxPlatform } from './platform';
 import { PanamaxClient } from './panamaxClient';
 export type OutletControlMode = 'outletsAndMaster' | 'outletsOnly' | 'masterOnly';
