@@ -322,6 +322,9 @@ async function runTests() {
     await client.triggerReboot2();
     assert.ok(receivedCommands.includes('!REBOOT_1'));
     assert.ok(receivedCommands.includes('!REBOOT_2'));
+
+    // Verify stop() clears any active connectTimeoutTimer cleanly
+    assert.strictEqual(client['connectTimeoutTimer'], null);
   } finally {
     client.stop();
     await new Promise((resolve) => mockServer.close(resolve));

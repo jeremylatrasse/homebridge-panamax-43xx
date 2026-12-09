@@ -2,6 +2,10 @@
 
 All notable changes to `homebridge-panamax-43xx` are documented in this file.
 
+## [1.0.14] - 2026-12-09
+
+- **TCP Connection & Teardown Hardening:** Tracked `connectTimeoutTimer` on `PanamaxClient` so `stop()`/`disconnect()` always cancels pending connect timeouts, enabled `setNoDelay(true)` on connect, added `isConnecting`/`writable` guards to `writeDirectly()`, and flushed writable sockets gracefully via `sock.end()` + `.unref()`'d 150ms force-destroy.
+
 ## [1.0.13] - 2026-12-08
 
 - **Collapsible Per-Unit Configuration UI:** Added a custom Homebridge Config UI X interface (`homebridge-ui/public/index.html`, `"customUi": true`) where each Panamax unit starts collapsed as a compact summary row (`#N · Name · IP:Port · Mode`) so managing 10+ units requires minimal scrolling.

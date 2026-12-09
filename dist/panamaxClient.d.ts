@@ -31,6 +31,7 @@ export declare class PanamaxClient extends EventEmitter {
     private reconnectTimer;
     private pollTimer;
     private heartbeatTimer;
+    private connectTimeoutTimer;
     private sendQueue;
     private buffer;
     private heartbeatActive;
@@ -47,6 +48,7 @@ export declare class PanamaxClient extends EventEmitter {
     constructor(config: PanamaxClientConfig, log: Logger);
     start(): void;
     stop(): void;
+    private clearConnectTimeoutTimer;
     private clearHeartbeatTimer;
     private beginHeartbeatProbing;
     private recordHeartbeatSuccess;

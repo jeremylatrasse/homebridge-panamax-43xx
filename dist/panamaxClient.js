@@ -104,6 +104,7 @@ class PanamaxClient extends node_events_1.EventEmitter {
     reconnectTimer = null;
     pollTimer = null;
     heartbeatTimer = null;
+    connectTimeoutTimer = null;
     sendQueue = Promise.resolve();
     buffer = '';
     heartbeatActive = false;
@@ -153,6 +154,12 @@ class PanamaxClient extends node_events_1.EventEmitter {
         this.confirmationTimers.clear();
         this.inFlightDelayUntil.clear();
         this.disconnect();
+    }
+    clearConnectTimeoutTimer() {
+        if (this.connectTimeoutTimer) {
+            clearTimeout(this.connectTimeoutTimer);
+            this.connectTimeoutTimer = null;
+        }
     }
     clearHeartbeatTimer() {
         if (this.heartbeatTimer) {
@@ -221,7 +228,9 @@ class PanamaxClient extends node_events_1.EventEmitter {
             const socket = new net.Socket();
             this.socket = socket;
             let settled = false;
-            const connectTimeout = setTimeout(() => {
+            this.clearConnectTimeoutTimer();
+            this.connectTimeoutTimer = setTimeout(() => {
+                this.connectTimeoutTimer = null;
                 if (!settled) {
                     settled = true;
                     this.recordHeartbeatFailure('connection timed out');
@@ -230,12 +239,13 @@ class PanamaxClient extends node_events_1.EventEmitter {
                 }
             }, this.timeoutMs);
             socket.connect(this.port, this.host, () => {
-                clearTimeout(connectTimeout);
+                this.clearConnectTimeoutTimer();
                 this.isConnected = true;
                 this.isConnecting = false;
                 this.connectPromise = null;
-                // Disable idle socket timeout so the connection stays open between polls,
-                // and use TCP keep-alive to detect dead peers.
+                // Disable Nagle and idle socket timeout so commands flush immediately and the
+                // connection stays open between polls with TCP keep-alive detecting dead peers.
+                socket.setNoDelay(true);
                 socket.setTimeout(0);
                 socket.setKeepAlive(true, 15000);
                 this.log.debug(`[${this.host}:${this.port}] TCP connected to Panamax device.`);
@@ -256,7 +266,7 @@ class PanamaxClient extends node_events_1.EventEmitter {
                 this.handleIncomingData(data);
             });
             socket.on('error', (err) => {
-                clearTimeout(connectTimeout);
+                this.clearConnectTimeoutTimer();
                 this.recordHeartbeatFailure(err.message);
                 if (!settled) {
                     settled = true;
@@ -264,7 +274,7 @@ class PanamaxClient extends node_events_1.EventEmitter {
                 }
             });
             socket.on('close', () => {
-                clearTimeout(connectTimeout);
+                this.clearConnectTimeoutTimer();
                 this.clearHeartbeatTimer();
                 this.isConnected = false;
                 this.isConnecting = false;
@@ -295,11 +305,35 @@ class PanamaxClient extends node_events_1.EventEmitter {
         }, 5000);
     }
     disconnect() {
+        this.clearConnectTimeoutTimer();
         this.clearHeartbeatTimer();
         if (this.socket) {
-            this.socket.removeAllListeners();
-            this.socket.destroy();
+            const sock = this.socket;
+            const wasConnected = this.isConnected && !this.isConnecting;
             this.socket = null;
+            try {
+                sock.removeAllListeners();
+                if (wasConnected && !sock.destroyed && sock.writable) {
+                    sock.end();
+                    const forceDestroy = setTimeout(() => {
+                        if (!sock.destroyed) {
+                            sock.destroy();
+                        }
+                    }, 150);
+                    forceDestroy.unref();
+                }
+                else {
+                    sock.destroy();
+                }
+            }
+            catch {
+                try {
+                    sock.destroy();
+                }
+                catch {
+                    // ignore
+                }
+            }
         }
         this.isConnected = false;
         this.isConnecting = false;
@@ -339,7 +373,7 @@ class PanamaxClient extends node_events_1.EventEmitter {
     }
     writeDirectly(command) {
         return new Promise((resolve, reject) => {
-            if (!this.socket || !this.isConnected || this.socket.destroyed) {
+            if (!this.socket || !this.isConnected || this.isConnecting || this.socket.destroyed || this.socket.writable === false) {
                 return reject(new Error(`Not connected to Panamax at ${this.host}:${this.port}`));
             }
             if (!this.isOffline) {
