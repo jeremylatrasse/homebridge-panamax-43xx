@@ -1,7 +1,8 @@
 import assert from 'node:assert';
 import { EventEmitter } from 'node:events';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import * as net from 'node:net';
+import * as vm from 'node:vm';
 
 import {
   PANAMAX_DEFAULT_DELAY,
@@ -80,6 +81,23 @@ async function runTests() {
   // ---------------------------------------------------------------------------
   assert.strictEqual(schema.pluginType, 'platform');
   assert.strictEqual(schema.pluginAlias, PLATFORM_NAME);
+  assert.strictEqual(schema.customUi, true, 'config.schema.json must enable customUi for collapsible unit cards');
+  assert.strictEqual(schema.schema.properties.devices.items.expandable, true);
+  assert.strictEqual(schema.schema.properties.devices.items.expanded, false);
+  assert.ok(Array.isArray(pkg.files) && pkg.files.includes('homebridge-ui'), 'package.json files must include homebridge-ui');
+
+  // Verify Custom UI entry point (homebridge-ui/public/index.html)
+  const customUiPath = new URL('./homebridge-ui/public/index.html', import.meta.url);
+  assert.ok(existsSync(customUiPath), 'homebridge-ui/public/index.html must exist');
+  const customUiHtml = readFileSync(customUiPath, 'utf8');
+  assert.strictEqual(/<(html|head|body)\b/i.test(customUiHtml), false, 'Custom UI fragment must not include html/head/body wrapper tags');
+  assert.strictEqual(/type=["']range["']/i.test(customUiHtml), false, 'Custom UI must not use range sliders');
+  assert.ok(customUiHtml.includes('getPluginConfig'), 'Custom UI must load config via getPluginConfig()');
+  assert.ok(customUiHtml.includes('updatePluginConfig'), 'Custom UI must sync changes via updatePluginConfig()');
+  assert.ok(customUiHtml.includes('pmx-collapse-all') && customUiHtml.includes('pmx-expand-all'), 'Custom UI must include Expand/Collapse All controls');
+  const scriptMatch = customUiHtml.match(/<script>([\s\S]*?)<\/script>/i);
+  assert.ok(scriptMatch, 'Custom UI must contain inline script');
+  assert.doesNotThrow(() => new vm.Script(scriptMatch[1]), 'Custom UI inline JavaScript must parse without syntax errors');
 
   const hostSchema = schema.schema.properties.devices.items.properties.host;
   assert.strictEqual(hostSchema.format, undefined, 'host must NOT set format: hostname');
