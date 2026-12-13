@@ -203,7 +203,7 @@ This repository uses local hooks (`pre-commit`, `post-commit`, `pre-push`, insta
    ```
 2. Run `npm test` and confirm clean `git status`.
 3. Push to `main`—GitHub Actions automatically runs tests, tags `vX.Y.Z`, and publishes to npm with OIDC SLSA provenance (or run `npm publish --access public` manually if ever needed).
-4. Before submitting or updating `github.com/homebridge/verified`:
+4. Before submitting or updating `github.com/homebridge/plugins`:
    * Published publicly on npm with `"homebridge-plugin"` in `package.json` `keywords`.
    * Valid `config.schema.json` at root, `pluginAlias` matching `src/settings.ts`, and zero slider fields.
    * Child Bridge safe when any Panamax unit is offline or misconfigured.

@@ -12,7 +12,31 @@ permissions:
   id-token: write
 
 jobs:
+  test:
+    # Skip release/skip-ci commits to avoid loops or redundant runs
+    if: "github.event_name == 'workflow_dispatch' || (!startsWith(github.event.head_commit.message, 'chore(release):') && !contains(github.event.head_commit.message, '[skip ci]'))"
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [22, 24, 26]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Install devDependencies & Run Tests
+        run: |
+          node -v
+          npm -v
+          npm ci
+          npm test
+
   release:
+    needs: test
     # Skip release/skip-ci commits to avoid loops or redundant runs
     if: "github.event_name == 'workflow_dispatch' || (!startsWith(github.event.head_commit.message, 'chore(release):') && !contains(github.event.head_commit.message, '[skip ci]'))"
     runs-on: ubuntu-latest
@@ -27,12 +51,8 @@ jobs:
         with:
           node-version: '26'
 
-      - name: Install devDependencies & Run Tests
-        run: |
-          node -v
-          npm -v
-          npm ci
-          npm test
+      - name: Install devDependencies
+        run: npm ci
 
       - name: Create or update vX.Y.Z git tag matching package.json
         run: |

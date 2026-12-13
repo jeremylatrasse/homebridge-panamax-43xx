@@ -313,6 +313,7 @@ class PanamaxClient extends node_events_1.EventEmitter {
             this.socket = null;
             try {
                 sock.removeAllListeners();
+                sock.on('error', () => { });
                 if (wasConnected && !sock.destroyed && sock.writable) {
                     sock.end();
                     const forceDestroy = setTimeout(() => {

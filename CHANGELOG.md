@@ -2,6 +2,10 @@
 
 All notable changes to `homebridge-panamax-43xx` are documented in this file.
 
+## [1.0.15] - 2026-12-13
+
+- **Homebridge Verified Readiness:** Added a post-`removeAllListeners()` no-op socket `'error'` listener in `PanamaxClient.disconnect()`, removed the premature Verified badge from `README.md`, aligned `README.md` required fields with `config.schema.json`, updated `LICENSE` and `MAINTAINING.md`, and expanded CI testing to Node `22`, `24`, and `26`.
+
 ## [1.0.14] - 2026-12-09
 
 - **TCP Connection & Teardown Hardening:** Tracked `connectTimeoutTimer` on `PanamaxClient` so `stop()`/`disconnect()` always cancels pending connect timeouts, enabled `setNoDelay(true)` on connect, added `isConnecting`/`writable` guards to `writeDirectly()`, and flushed writable sockets gracefully via `sock.end()` + `.unref()`'d 150ms force-destroy.

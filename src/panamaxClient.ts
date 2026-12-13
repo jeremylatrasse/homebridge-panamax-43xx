@@ -335,6 +335,7 @@ export class PanamaxClient extends EventEmitter {
       this.socket = null;
       try {
         sock.removeAllListeners();
+        sock.on('error', () => {/* ignore late socket errors after disconnect */});
         if (wasConnected && !sock.destroyed && sock.writable) {
           sock.end();
           const forceDestroy = setTimeout(() => {

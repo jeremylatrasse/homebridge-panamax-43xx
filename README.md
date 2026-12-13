@@ -4,8 +4,6 @@
 
 # Homebridge Panamax 43xx Plugin (`homebridge-panamax-43xx`)
 
-[![verified-by-homebridge](https://badgen.net/badge/homebridge/verified/purple)](https://github.com/homebridge/homebridge/wiki/Verified-Plugins)
-
 A dynamic platform plugin for [Homebridge](https://homebridge.io) to control **Panamax M4315-PRO** and **Panamax M4320-PRO** power conditioners over local TCP / Telnet (port 23).
 
 ---
@@ -124,10 +122,10 @@ Homebridge child bridges run plugins in an isolated process with their own HomeK
 
 | Parameter | Type | Required | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `platform` | `string` | **Yes** | `"Panamax43xx"` | Platform identifier (also accepts `"Panamax4320"`) |
+| `platform` | `string` | No | `"Panamax43xx"` | Platform identifier (also accepts `"Panamax4320"`) |
 | `name` | `string` | **Yes** | `"Panamax 43xx"` | Platform instance name in Homebridge |
-| `devices` | `array` | **Yes** | `[]` | List of Panamax hardware units to manage |
-| `devices[].name` | `string` | **Yes** | — | Unique, identifiable name for the unit (e.g. *"AV Rack 4320"*, *"Living Room 4315"*) |
+| `devices` | `array` | No | `[]` | List of Panamax hardware units to manage |
+| `devices[].name` | `string` | No | — | Unique, identifiable name for the unit (e.g. *"AV Rack 4320"*, *"Living Room 4315"*) |
 | `devices[].id` | `string` | No | — | Optional unique ID to keep persistent HomeKit pairing if IP changes |
 | `devices[].host` | `string` | **Yes** | — | 4-octet IPv4 address or RFC 1123 hostname of the Panamax unit |
 | `devices[].port` | `integer` | No | `23` | TCP port (`1`–`65535`, default is `23`) |
