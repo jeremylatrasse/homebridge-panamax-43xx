@@ -129,7 +129,6 @@ class Panamax43xxPlatform {
                     delay: deviceConfig.delay !== undefined ? deviceConfig.delay : settings_1.PANAMAX_DEFAULT_DELAY,
                 }, this.log);
                 this.clients.push(client);
-                client.start();
                 if (mode === 'device') {
                     // UNIFIED DEVICE MODE (Default & Recommended)
                     // Publishes 1 single clean accessory per Panamax unit
@@ -197,6 +196,7 @@ class Panamax43xxPlatform {
                         }
                     }
                 }
+                client.start();
             }
             catch (err) {
                 const message = err instanceof Error ? err.message : String(err);

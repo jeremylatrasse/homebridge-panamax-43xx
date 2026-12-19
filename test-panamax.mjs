@@ -585,6 +585,43 @@ async function runTests() {
   );
   console.log('  ✓ Homebridge 2.5.1 & Node 26 compatibility checks');
 
+  // Step 8: Startup outlet state query test (client.start() queries ?OUTLETSTAT once without starting heartbeat)
+  {
+    const startupQueries = [];
+    const startupServer = net.createServer((socket) => {
+      socket.on('data', (chunk) => {
+        const text = chunk.toString('ascii');
+        startupQueries.push(text);
+        if (text.includes('?OUTLETSTAT')) {
+          socket.write('$OUTLET1 = ON\r\n$OUTLET2 = OFF\r\n$OUTLET3 = ON\r\n$OUTLET4 = OFF\r\n$OUTLET5 = OFF\r\n$OUTLET6 = OFF\r\n$OUTLET7 = OFF\r\n$OUTLET8 = OFF\r\n');
+        }
+      });
+    });
+    await new Promise((resolve) => startupServer.listen(0, '127.0.0.1', resolve));
+    const startupPort = startupServer.address().port;
+
+    const startupClient = new PanamaxClient(
+      { host: '127.0.0.1', port: startupPort, pollInterval: 5, timeout: 2, delay: 0 },
+      silentLogger,
+    );
+    const outletChanges = [];
+    startupClient.on('outletChange', (outletNum, on) => {
+      outletChanges.push({ outletNum, on });
+    });
+    startupClient.start();
+
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    assert.ok(startupQueries.join('').includes('?OUTLETSTAT'), 'start() must query ?OUTLETSTAT at startup');
+    assert.strictEqual(startupClient.status.outlets[1], true);
+    assert.strictEqual(startupClient.status.outlets[2], false);
+    assert.strictEqual(startupClient.status.outlets[3], true);
+    assert.ok(outletChanges.some((c) => c.outletNum === 1 && c.on === true));
+
+    startupClient.stop();
+    await new Promise((resolve) => startupServer.close(resolve));
+    console.log('  ✓ Startup outlet state query checks');
+  }
+
   console.log('✅ All homebridge-panamax-43xx tests passed successfully!');
 }
 

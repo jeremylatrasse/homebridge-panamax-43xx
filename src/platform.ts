@@ -185,7 +185,6 @@ export class Panamax43xxPlatform implements DynamicPlatformPlugin {
           this.log,
         );
         this.clients.push(client);
-        client.start();
 
         if (mode === 'device') {
           // UNIFIED DEVICE MODE (Default & Recommended)
@@ -259,6 +258,8 @@ export class Panamax43xxPlatform implements DynamicPlatformPlugin {
             }
           }
         }
+
+        client.start();
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : String(err);
         this.log.error(`Device #${deviceIndex + 1} (${deviceConfig.name || deviceConfig.host}) failed to initialize: ${message}. Skipping.`);

@@ -2,6 +2,10 @@
 
 All notable changes to `homebridge-panamax-43xx` are documented in this file.
 
+## [1.0.16] - 2026-12-19
+
+- **Startup Outlet State Query:** `PanamaxClient.start()` now connects once at startup (after accessory listeners are attached in `Panamax43xxPlatform.discoverDevices()`) to query `?OUTLETSTAT`, so HomeKit immediately reflects actual outlet states after a Homebridge restart without waiting for a command.
+
 ## [1.0.15] - 2026-12-13
 
 - **Homebridge Verified Readiness:** Added a post-`removeAllListeners()` no-op socket `'error'` listener in `PanamaxClient.disconnect()`, removed the premature Verified badge from `README.md`, aligned `README.md` required fields with `config.schema.json`, updated `LICENSE` and `MAINTAINING.md`, and expanded CI testing to Node `22`, `24`, and `26`.

@@ -129,7 +129,11 @@ export class PanamaxClient extends EventEmitter {
   }
 
   public start(): void {
-    // Heartbeat probing only begins once an ON command is sent
+    // Query outlet states once at startup so HomeKit reflects actual hardware state
+    // without starting continuous heartbeat probing until an ON command is sent.
+    this.ensureConnected().catch(() => {
+      // Unit may be offline at startup; heartbeat probing remains inactive until an ON command is sent.
+    });
   }
 
   public stop(): void {

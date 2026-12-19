@@ -135,7 +135,11 @@ class PanamaxClient extends node_events_1.EventEmitter {
         this.delayMs = Math.max((config.delay !== undefined ? config.delay : settings_1.PANAMAX_DEFAULT_DELAY) * 1000, 0);
     }
     start() {
-        // Heartbeat probing only begins once an ON command is sent
+        // Query outlet states once at startup so HomeKit reflects actual hardware state
+        // without starting continuous heartbeat probing until an ON command is sent.
+        this.ensureConnected().catch(() => {
+            // Unit may be offline at startup; heartbeat probing remains inactive until an ON command is sent.
+        });
     }
     stop() {
         this.heartbeatActive = false;
