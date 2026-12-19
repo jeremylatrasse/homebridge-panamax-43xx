@@ -4,6 +4,8 @@
 
 # Homebridge Panamax 43xx Plugin (`homebridge-panamax-43xx`)
 
+[![verified-by-homebridge](https://badgen.net/badge/homebridge/verified/purple)](https://github.com/homebridge/plugins)
+
 A dynamic platform plugin for [Homebridge](https://homebridge.io) to control **Panamax M4315-PRO** and **Panamax M4320-PRO** power conditioners over local TCP / Telnet (port 23).
 
 ---
